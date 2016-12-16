@@ -30,6 +30,7 @@ TryDecide (op) {err, value}{
         case Decided:
         {
           px.Done(seq)
+          seq++
           if _op.Id == op.Id {
             if _op.Method == GET {
               if v, ok := content[op.Key]; ok {
@@ -41,7 +42,6 @@ TryDecide (op) {err, value}{
             chosen = true
           }
           Apply(_op)
-          seq++
           break
         } // END case Decided
         case Pending: 
