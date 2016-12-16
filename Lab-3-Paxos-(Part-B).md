@@ -18,7 +18,7 @@ Apply (op) {
   }
 }
 
-TryEmit (op) {bool, value}{
+TryDecide (op) {err, value}{
   chosen = false
   while !chosen {
     timeout = 0
@@ -30,9 +30,13 @@ TryEmit (op) {bool, value}{
         case Decided:
         {
           px.Done(seq)
-          if _op == op {
+          if _op.Id == op.Id {
             if _op.Method == GET {
-              return true, content[op.Key]
+              if v, ok := content[op.Key]; ok {
+                return OK, v
+              } else {
+                return ErrNoKey, ""
+              }
             }
             chosen = true
           }
@@ -43,7 +47,7 @@ TryEmit (op) {bool, value}{
         case Pending: 
         {
           if timeout >= a_minute
-            return false, nil
+            return ErrPending,""
           else {
             sleep sleep_interval
             timeout += sleep_interval
