@@ -10,8 +10,7 @@ seq int // seq for next req
 content map[string]string
 
 // Apply the log to key-value content
-Apply (seq) {
-  op := px.chosen_value[seq]
+Apply (op) {
   if op.Op == PUT {
     content[op.Key] = op.Value
   } else {
@@ -28,7 +27,8 @@ TryEmit (op) {bool, value}{
     while {
       fate, _op := px.Status(seq)
       switch (fate) {
-        case Decided {
+        case Decided:
+        {
           px.Done(seq)
           if _op == op {
             if _op.Method == GET {
@@ -36,13 +36,12 @@ TryEmit (op) {bool, value}{
             }
             chosen = true
           }
-          if _op.Method != GET {
-            Apply(seq)
-          }
+          Apply(_op)
           seq++
           break
         } // END case Decided
-        case Pending {
+        case Pending: 
+        {
           if timeout >= a_minute
             return false, nil
           else {
